@@ -55,7 +55,7 @@
         .social-btn { background: #e0e7ff; color: #4338ca; text-decoration: none; font-size: 0.85rem; padding: 8px 14px; border-radius: 20px; font-weight: bold; }
 
         /* 游戏目录区域 */
-        .desc-text { font-size: 0.85rem; color: #6b7280; margin-bottom: 15px; line-height: 1.5; }
+        .desc-text { font-size: 0.85rem; color: #6b7280; margin-bottom: 15px; line-height: 1.6; }
         .top-tools { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .update-time { font-size: 0.8rem; color: #9ca3af; background: #f3f4f6; padding: 4px 10px; border-radius: 6px; display: inline-block; }
 
@@ -223,7 +223,8 @@
         <div class="card">
             <div class="card-title" style="margin-top: 0;">📚 游戏目录检索</div>
             
-            <p class="desc-text">全站资源清单，可按 游戏名 / 序号 / 版本 搜索。点击序号即可复制，方便在云盘里搜索。</p>
+            <!-- 🟢 这里加上了你要的话 -->
+            <p class="desc-text">全站资源清单，可按 游戏名 / 序号 / 版本 搜索。点击序号即可复制，方便在云盘里搜索。<br>更全更详细的目录，请去网盘上下载。</p>
 
             <div class="top-tools">
                 <span class="update-time" id="updateTime">数据更新于：加载中...</span>
@@ -231,7 +232,7 @@
             
             <!-- 带清空按钮的搜索框 -->
             <div class="search-container">
-                <input type="text" class="search-box" id="searchInput" placeholder="🔍 搜索游戏名、序号（如 1A00）、分类...">
+                <input type="text" class="search-box" id="searchInput" placeholder="🔍 搜索游戏名、序号、版本号...">
                 <button class="clear-btn" id="clearSearch" title="清空搜索">×</button>
             </div>
             
@@ -368,7 +369,7 @@
             .then(csvText => {
                 parseCSV(csvText);
                 renderCategories();
-                updateLetterButtons(); // 初始化字母按钮
+                updateLetterButtons(); 
                 applyFiltersAndRender(); 
                 document.getElementById('headerCount').innerText = `📚 收录 ${gameData.length} 款`;
             })
@@ -409,23 +410,20 @@
                 document.querySelectorAll('#categoryTags .filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentCategory = cat.key;
-                currentLetter = '全部'; // 切换大类时，重置字母为“全部”
+                currentLetter = '全部'; 
                 currentPage = 1; 
-                updateLetterButtons(); // 🟢 联动：重新计算并渲染字母
+                updateLetterButtons(); 
                 applyFiltersAndRender();
             };
             container.appendChild(btn);
         });
     }
 
-    // 🟢 核心联动逻辑：只统计当前选中大类下的字母数量
     function updateLetterButtons() {
         const container = document.getElementById('letterTags');
         container.innerHTML = '<span class="filter-label">编号：</span>';
         
         const activeCategory = categories.find(c => c.key === currentCategory) || categories[0];
-        
-        // 过滤出当前大类下的游戏
         const dataInCategory = gameData.filter(item => activeCategory.match(item.type));
         
         let prefixCount = {}; 
@@ -447,7 +445,6 @@
             return a.localeCompare(b);
         });
 
-        // 全部按钮
         const allBtn = document.createElement('button');
         allBtn.className = 'filter-btn letter-btn' + (currentLetter === '全部' ? ' active' : '');
         allBtn.innerText = '全部';
@@ -460,7 +457,6 @@
         };
         container.appendChild(allBtn);
 
-        // 生成字母+数量按钮（如 A90）
         sortedPrefixes.forEach(prefix => {
             const btn = document.createElement('button');
             btn.className = 'filter-btn letter-btn' + (currentLetter === prefix ? ' active' : '');
@@ -493,8 +489,11 @@
                 }
             }
 
-            const matchSearch = item.name.toLowerCase().includes(currentSearch.toLowerCase()) || 
-                                item.id.toLowerCase().includes(currentSearch.toLowerCase());
+            // 🟢 搜索修复：同时匹配 名字、序号、以及“其他(版本/备注)”
+            const searchLower = currentSearch.toLowerCase();
+            const matchSearch = item.name.toLowerCase().includes(searchLower) || 
+                                item.id.toLowerCase().includes(searchLower) ||
+                                item.note.toLowerCase().includes(searchLower);
             
             return matchCat && matchLet && matchSearch;
         });
