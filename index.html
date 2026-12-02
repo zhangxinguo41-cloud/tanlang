@@ -110,19 +110,25 @@
         .game-ver { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
         .empty-tip { text-align: center; color: #9ca3af; padding: 2rem 0; font-size: 0.9rem; }
 
-        /* 分页控件 */
+        /* 新版分页控件 */
         .pagination { 
-            display: flex; justify-content: center; align-items: center; gap: 15px; 
-            margin-top: 20px; padding-top: 15px; border-top: 1px dashed #e5e7eb; 
+            display: flex; flex-direction: column; align-items: center; gap: 15px;
+            margin-top: 25px; padding-top: 20px; border-top: 1px dashed #e5e7eb; 
         }
+        .page-buttons-row { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; }
         .page-btn {
-            background: white; border: 1px solid #d1d5db; color: #4b5563;
-            padding: 6px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
-            font-weight: 600; transition: 0.2s;
+            background: white; border: 1px solid #e5e7eb; color: #4b5563;
+            min-width: 32px; height: 32px; padding: 0 8px; border-radius: 6px; 
+            cursor: pointer; font-size: 0.85rem; font-weight: 600; 
+            display: flex; justify-content: center; align-items: center;
+            transition: 0.2s; outline: none;
         }
-        .page-btn:hover:not(:disabled) { background: #f3f4f6; border-color: #9ca3af; }
-        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .page-info { font-size: 0.85rem; color: #6b7280; font-weight: bold; }
+        .page-btn.nav-btn { padding: 0 12px; color: #6b7280; }
+        .page-btn:hover:not(:disabled) { background: #f3f4f6; color: #3b82f6; border-color: #3b82f6; }
+        .page-btn.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; background: #f9fafb; }
+        .page-ellipsis { color: #9ca3af; padding: 0 4px; letter-spacing: 2px; }
+        .page-summary { font-size: 0.75rem; color: #9ca3af; }
 
         /* 赞赏区 */
         .reward-card { background: linear-gradient(180deg, #ecfdf5, #d1fae5); border-radius: 20px; padding: 2rem 1.5rem; text-align: center; border: 1px solid #a7f3d0; }
@@ -207,7 +213,7 @@
             <div class="social-tip">⭐提示：加入社群可第一时间获取最新资源与更新通知</div>
             <div class="social-row"><span>✈️ 纸飞机 Telegram（需VPN）</span><a href="https://t.me/+KKo21GtyTSozYzM1" target="_blank" class="social-btn">点击加入 →</a></div>
             <div class="social-row"><span>🐧 QQ社区频道</span><a href="https://pd.qq.com/s/a1vjiq7qn" target="_blank" class="social-btn">进入频道 →</a></div>
-            <div class="social-row"><span>🐧🐧 QQ交流1群</span><a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB6d3lNR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn">加群 →</a></div>
+            <div class="social-row"><span>👥 QQ交流1群</span><a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB6d3lNR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn">加群 →</a></div>
             <div class="social-row"><span>📺 哔哩哔哩账号 (封禁中)</span><a href="https://space.bilibili.com/24511879" target="_blank" class="social-btn">访问空间 →</a></div>
         </div>
     </div>
@@ -247,11 +253,10 @@
 
             <ul class="game-list" id="gameList"></ul>
             
-            <!-- 分页控件 -->
+            <!-- 新版分页控件 -->
             <div class="pagination" id="pagination" style="display: none;">
-                <button class="page-btn" id="prevPage" onclick="changePage(-1)">上一页</button>
-                <span class="page-info" id="pageInfo">第 1 / 1 页</span>
-                <button class="page-btn" id="nextPage" onclick="changePage(1)">下一页</button>
+                <div class="page-buttons-row" id="pageButtonsRow"></div>
+                <div class="page-summary" id="pageSummary"></div>
             </div>
         </div>
     </div>
@@ -338,7 +343,6 @@
     let currentPage = 1;
     const pageSize = 50;
 
-    // 删除了“本次更新”分类
     const categories = [
         { label: '🗂 全部', key: '全部', match: () => true },
         { label: '🧊 电脑3D', key: '电脑3D自由捏人换装', match: (type) => type.includes('3D') },
@@ -412,23 +416,23 @@
         });
     }
 
-    // 🟢 提取首字符：数字 0-9 和 字母 A-Z
+    // 统计每个首字符的数量，并显示为 A90 这种格式
     function renderLetters() {
         const container = document.getElementById('letterTags');
         container.innerHTML = '<span class="filter-label">编号：</span>';
-        let prefixMap = new Set();
+        
+        let prefixCount = {}; 
         
         gameData.forEach(item => {
             if (item.id) {
                 let firstChar = item.id.charAt(0).toUpperCase();
                 if (/[0-9A-Z]/.test(firstChar)) {
-                    prefixMap.add(firstChar);
+                    prefixCount[firstChar] = (prefixCount[firstChar] || 0) + 1;
                 }
             }
         });
 
-        // 排序：数字在最前面，字母在后面
-        const sortedPrefixes = Array.from(prefixMap).sort((a, b) => {
+        const sortedPrefixes = Object.keys(prefixCount).sort((a, b) => {
             return a.localeCompare(b, undefined, { numeric: true });
         });
 
@@ -447,7 +451,7 @@
         sortedPrefixes.forEach(prefix => {
             const btn = document.createElement('button');
             btn.className = 'filter-btn letter-btn';
-            btn.innerText = prefix;
+            btn.innerText = `${prefix}${prefixCount[prefix]}`; // 显示如 A90
             btn.onclick = () => {
                 document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
@@ -465,7 +469,6 @@
         filteredDataAll = gameData.filter(item => {
             const matchCat = activeCategory.match(item.type);
             
-            // 🟢 首字符匹配
             let matchLet = false;
             if (currentLetter === '全部') {
                 matchLet = true;
@@ -489,9 +492,54 @@
         renderPaginationAndList();
     }
 
+    // 生成带省略号的页码 HTML
+    function generatePageButtons(current, total) {
+        let html = '';
+        if (total <= 1) return html;
+
+        // 上一页
+        html += `<button class="page-btn nav-btn" ${current === 1 ? 'disabled' : ''} onclick="jumpToPage(${current - 1})">‹ 上一页</button>`;
+
+        if (total <= 7) {
+            for (let i = 1; i <= total; i++) {
+                html += `<button class="page-btn num-btn ${i === current ? 'active' : ''}" onclick="jumpToPage(${i})">${i}</button>`;
+            }
+        } else {
+            if (current <= 4) {
+                for (let i = 1; i <= 5; i++) {
+                    html += `<button class="page-btn num-btn ${i === current ? 'active' : ''}" onclick="jumpToPage(${i})">${i}</button>`;
+                }
+                html += `<span class="page-ellipsis">...</span>`;
+                html += `<button class="page-btn num-btn" onclick="jumpToPage(${total})">${total}</button>`;
+            } else if (current >= total - 3) {
+                html += `<button class="page-btn num-btn" onclick="jumpToPage(1)">1</button>`;
+                html += `<span class="page-ellipsis">...</span>`;
+                for (let i = total - 4; i <= total; i++) {
+                    html += `<button class="page-btn num-btn ${i === current ? 'active' : ''}" onclick="jumpToPage(${i})">${i}</button>`;
+                }
+            } else {
+                html += `<button class="page-btn num-btn" onclick="jumpToPage(1)">1</button>`;
+                html += `<span class="page-ellipsis">...</span>`;
+                for (let i = current - 1; i <= current + 1; i++) {
+                    html += `<button class="page-btn num-btn ${i === current ? 'active' : ''}" onclick="jumpToPage(${i})">${i}</button>`;
+                }
+                html += `<span class="page-ellipsis">...</span>`;
+                html += `<button class="page-btn num-btn" onclick="jumpToPage(${total})">${total}</button>`;
+            }
+        }
+
+        // 下一页
+        html += `<button class="page-btn nav-btn" ${current === total ? 'disabled' : ''} onclick="jumpToPage(${current + 1})">下一页 ›</button>`;
+
+        return html;
+    }
+
     function renderPaginationAndList() {
         const listContainer = document.getElementById('gameList');
         const paginationBox = document.getElementById('pagination');
+        const pageButtonsRow = document.getElementById('pageButtonsRow');
+        const pageSummary = document.getElementById('pageSummary');
+        
         listContainer.innerHTML = ''; 
 
         const totalItems = filteredDataAll.length;
@@ -507,11 +555,11 @@
         if (currentPage > totalPages) currentPage = totalPages;
         if (currentPage < 1) currentPage = 1;
 
+        // 渲染分页控件
         if (totalPages > 1) {
             paginationBox.style.display = 'flex';
-            document.getElementById('pageInfo').innerText = `第 ${currentPage} / ${totalPages} 页`;
-            document.getElementById('prevPage').disabled = (currentPage === 1);
-            document.getElementById('nextPage').disabled = (currentPage === totalPages);
+            pageButtonsRow.innerHTML = generatePageButtons(currentPage, totalPages);
+            pageSummary.innerText = `共 ${totalPages} 页 · 每页 ${pageSize} 条`;
         } else {
             paginationBox.style.display = 'none';
         }
@@ -537,8 +585,9 @@
         });
     }
 
-    function changePage(step) {
-        currentPage += step;
+    // 跳转页码
+    function jumpToPage(page) {
+        currentPage = page;
         renderPaginationAndList();
         document.getElementById('games').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
