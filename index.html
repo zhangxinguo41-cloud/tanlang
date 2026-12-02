@@ -416,7 +416,7 @@
         });
     }
 
-    // 统计每个首字符的数量，并显示为 A90 这种格式
+    // 🟢 提取序号中的字母，并统计数量，格式如 A90, B154
     function renderLetters() {
         const container = document.getElementById('letterTags');
         container.innerHTML = '<span class="filter-label">编号：</span>';
@@ -425,17 +425,30 @@
         
         gameData.forEach(item => {
             if (item.id) {
-                let firstChar = item.id.charAt(0).toUpperCase();
-                if (/[0-9A-Z]/.test(firstChar)) {
-                    prefixCount[firstChar] = (prefixCount[firstChar] || 0) + 1;
+                // 寻找字符串中的字母（比如 1A00 提取出 A，A001 提取出 A）
+                const match = item.id.toUpperCase().match(/[A-Z]/);
+                let key = '';
+                
+                if (match) {
+                    key = match[0]; // 提取字母
+                } else if (/[0-9]/.test(item.id.charAt(0))) {
+                    key = '数字'; // 纯数字归类
+                }
+                
+                if (key) {
+                    prefixCount[key] = (prefixCount[key] || 0) + 1;
                 }
             }
         });
 
+        // 排序：数字在前，字母在后
         const sortedPrefixes = Object.keys(prefixCount).sort((a, b) => {
-            return a.localeCompare(b, undefined, { numeric: true });
+            if (a === '数字') return -1;
+            if (b === '数字') return 1;
+            return a.localeCompare(b);
         });
 
+        // 全部按钮
         const allBtn = document.createElement('button');
         allBtn.className = 'filter-btn letter-btn active';
         allBtn.innerText = '全部';
@@ -448,6 +461,7 @@
         };
         container.appendChild(allBtn);
 
+        // 字母+数量按钮
         sortedPrefixes.forEach(prefix => {
             const btn = document.createElement('button');
             btn.className = 'filter-btn letter-btn';
@@ -469,11 +483,18 @@
         filteredDataAll = gameData.filter(item => {
             const matchCat = activeCategory.match(item.type);
             
+            // 🟢 核心匹配逻辑：按序号里的字母匹配
             let matchLet = false;
             if (currentLetter === '全部') {
                 matchLet = true;
+            } else if (currentLetter === '数字') {
+                const match = item.id.toUpperCase().match(/[A-Z]/);
+                if (!match && /[0-9]/.test(item.id.charAt(0))) {
+                    matchLet = true;
+                }
             } else {
-                if (item.id.toUpperCase().startsWith(currentLetter)) {
+                const match = item.id.toUpperCase().match(/[A-Z]/);
+                if (match && match[0] === currentLetter) {
                     matchLet = true;
                 }
             }
@@ -492,12 +513,10 @@
         renderPaginationAndList();
     }
 
-    // 生成带省略号的页码 HTML
     function generatePageButtons(current, total) {
         let html = '';
         if (total <= 1) return html;
 
-        // 上一页
         html += `<button class="page-btn nav-btn" ${current === 1 ? 'disabled' : ''} onclick="jumpToPage(${current - 1})">‹ 上一页</button>`;
 
         if (total <= 7) {
@@ -528,9 +547,7 @@
             }
         }
 
-        // 下一页
         html += `<button class="page-btn nav-btn" ${current === total ? 'disabled' : ''} onclick="jumpToPage(${current + 1})">下一页 ›</button>`;
-
         return html;
     }
 
@@ -555,7 +572,6 @@
         if (currentPage > totalPages) currentPage = totalPages;
         if (currentPage < 1) currentPage = 1;
 
-        // 渲染分页控件
         if (totalPages > 1) {
             paginationBox.style.display = 'flex';
             pageButtonsRow.innerHTML = generatePageButtons(currentPage, totalPages);
@@ -585,7 +601,6 @@
         });
     }
 
-    // 跳转页码
     function jumpToPage(page) {
         currentPage = page;
         renderPaginationAndList();
