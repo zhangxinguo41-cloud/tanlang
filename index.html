@@ -56,11 +56,20 @@
 
         /* 游戏目录区域 */
         .desc-text { font-size: 0.85rem; color: #6b7280; margin-bottom: 15px; line-height: 1.5; }
-        .top-tools { margin-bottom: 15px; }
+        .top-tools { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .update-time { font-size: 0.8rem; color: #9ca3af; background: #f3f4f6; padding: 4px 10px; border-radius: 6px; display: inline-block; }
 
-        .search-box { width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid #d1d5db; font-size: 0.95rem; margin-bottom: 15px; outline: none; }
+        /* 搜索框与清空按钮 */
+        .search-container { position: relative; margin-bottom: 15px; }
+        .search-box { width: 100%; padding: 12px 40px 12px 15px; border-radius: 12px; border: 1px solid #d1d5db; font-size: 0.95rem; outline: none; transition: 0.2s; }
         .search-box:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        .clear-btn { 
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: #d1d5db; color: white; border: none; border-radius: 50%;
+            width: 22px; height: 22px; display: none; justify-content: center; align-items: center;
+            cursor: pointer; font-size: 14px; font-weight: bold; transition: 0.2s;
+        }
+        .clear-btn:hover { background: #9ca3af; }
         
         /* 筛选按钮通用样式 */
         .filter-row { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
@@ -77,12 +86,27 @@
         .count-badge { background: rgba(0,0,0,0.08); padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; }
         .filter-btn.active .count-badge { background: rgba(255,255,255,0.25); color: white; }
 
+        /* 统计与排序栏 */
+        .list-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #6b7280; margin-bottom: 10px; }
+        .sort-btn { 
+            background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 4px 10px; 
+            border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; display: flex; align-items: center; gap: 4px;
+        }
+        .sort-btn:hover { background: #dbeafe; }
+
         /* 列表 */
         .game-list { list-style: none; }
         .game-item { padding: 12px; border-bottom: 1px solid #f3f4f6; display: flex; flex-direction: column; gap: 4px; }
         .game-item:hover { background: #f9fafb; }
-        .game-id { background: #e5e7eb; color: #374151; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; display: inline-block; width: fit-content; transition: 0.2s; }
-        .game-id:hover { background: #d1d5db; }
+        /* 蓝色序号 */
+        .game-id { 
+            color: #2563eb; /* 文字变蓝 */
+            background: #eff6ff; /* 浅蓝背景 */
+            border: 1px solid #bfdbfe;
+            font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; font-weight: bold; 
+            cursor: pointer; display: inline-block; width: fit-content; transition: 0.2s; 
+        }
+        .game-id:hover { background: #dbeafe; }
         .game-id:active { transform: scale(0.95); }
         .game-name { font-weight: bold; color: #111827; font-size: 1rem; line-height: 1.5; word-break: break-word; }
         .game-ver { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
@@ -187,7 +211,11 @@
                 <span class="update-time" id="updateTime">数据更新于：加载中...</span>
             </div>
             
-            <input type="text" class="search-box" id="searchInput" placeholder="🔍 搜索游戏名、序号（如 1A00）、分类...">
+            <!-- 带清空按钮的搜索框 -->
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchInput" placeholder="🔍 搜索游戏名、序号（如 1A00）、分类...">
+                <button class="clear-btn" id="clearSearch" title="清空搜索">×</button>
+            </div>
             
             <!-- 第一层：大类筛选 -->
             <div class="filter-row" id="categoryTags"></div>
@@ -197,9 +225,12 @@
                 <span class="filter-label">字母：</span>
             </div>
 
-            <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 10px; display: flex; justify-content: space-between;">
+            <div class="list-header">
                 <span id="totalCount">共 0 款游戏</span>
-                <span>点击序号可复制</span>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="font-size: 0.75rem; color:#9ca3af;">点击序号可复制</span>
+                    <button class="sort-btn" id="sortBtn">⇅ 正序</button>
+                </div>
             </div>
 
             <ul class="game-list" id="gameList"></ul>
@@ -282,6 +313,7 @@
     let currentCategory = '全部'; 
     let currentLetter = '全部'; 
     let currentSearch = ''; 
+    let isAscending = true; // 排序状态：默认正序
 
     const categories = [
         { label: '🗂 全部', key: '全部', match: () => true },
@@ -294,7 +326,6 @@
     ];
 
     window.addEventListener('DOMContentLoaded', () => {
-        // 🟢 加了时间戳防止浏览器缓存旧文件
         fetch('games.csv?t=' + new Date().getTime())
             .then(res => {
                 if (!res.ok) throw new Error('读取失败');
@@ -320,25 +351,16 @@
             });
     });
 
-    // 🟢 优化版：容错率极高的解析器，专治各种空格、换行、BOM头
     function parseCSV(text) {
-        // 去除可能存在的 BOM 头
         if (text.charCodeAt(0) === 0xFEFF) {
             text = text.slice(1);
         }
-        
-        // 兼容 Windows (\r\n) 和 Mac/Linux (\n)
         const lines = text.split(/\r?\n/);
         gameData = [];
-        
         for (let i = 1; i < lines.length; i++) {
             const line = lines[i].trim();
             if (!line) continue;
-            
-            // 简单直接按逗号切分
             const cols = line.split(',');
-            
-            // 只要有2个以上的列，就认为是一条有效数据
             if (cols.length >= 2) {
                 gameData.push({
                     id: cols[0] ? cols[0].replace(/^["']|["']$/g, '').trim() : '',
@@ -421,7 +443,8 @@
 
         const activeCategory = categories.find(c => c.key === currentCategory) || categories[0];
 
-        const filteredData = gameData.filter(item => {
+        // 1. 过滤数据
+        let filteredData = gameData.filter(item => {
             const matchCat = activeCategory.match(item.type);
             
             let matchLet = false;
@@ -438,6 +461,13 @@
                                 item.id.toLowerCase().includes(currentSearch.toLowerCase());
             
             return matchCat && matchLet && matchSearch;
+        });
+
+        // 2. 排序数据
+        filteredData.sort((a, b) => {
+            // 使用 localeCompare 进行自然排序（支持 1A00, 2A00, 10A00 正确排序）
+            const res = a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: 'base' });
+            return isAscending ? res : -res;
         });
 
         document.getElementById('totalCount').innerText = `共 ${filteredData.length} 款游戏`;
@@ -464,8 +494,28 @@
         });
     }
 
-    document.getElementById('searchInput').addEventListener('input', (e) => {
+    // 排序按钮监听
+    document.getElementById('sortBtn').addEventListener('click', (e) => {
+        isAscending = !isAscending;
+        e.target.innerText = isAscending ? '⇅ 正序' : '⇅ 倒序';
+        renderList();
+    });
+
+    // 搜索与清空监听
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearch');
+
+    searchInput.addEventListener('input', (e) => {
         currentSearch = e.target.value;
+        clearBtn.style.display = currentSearch.length > 0 ? 'flex' : 'none';
+        renderList();
+    });
+
+    clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        currentSearch = '';
+        clearBtn.style.display = 'none';
+        searchInput.focus(); // 清空后自动重新聚焦输入框
         renderList();
     });
 </script>
