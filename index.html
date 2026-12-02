@@ -171,7 +171,7 @@
             <div class="social-tip">⭐提示：加入社群可第一时间获取最新资源与更新通知</div>
             <div class="social-row"><span>✈️ 纸飞机 Telegram（需VPN）</span><a href="https://t.me/+KKo21GtyTSozYzM1" target="_blank" class="social-btn">点击加入 →</a></div>
             <div class="social-row"><span>🐧 QQ社区频道</span><a href="https://pd.qq.com/s/a1vjiq7qn" target="_blank" class="social-btn">进入频道 →</a></div>
-            <div class="social-row"><span>👥 QQ交流1群</span><a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB3eU1SR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn">加群 →</a></div>
+            <div class="social-row"><span>👥 QQ交流1群</span><a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB6d3lNR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn">加群 →</a></div>
             <div class="social-row"><span>📺 哔哩哔哩账号 (封禁中)</span><a href="https://space.bilibili.com/24511879" target="_blank" class="social-btn">访问空间 →</a></div>
         </div>
     </div>
@@ -294,7 +294,8 @@
     ];
 
     window.addEventListener('DOMContentLoaded', () => {
-        fetch('games.csv')
+        // 🟢 加了时间戳防止浏览器缓存旧文件
+        fetch('games.csv?t=' + new Date().getTime())
             .then(res => {
                 if (!res.ok) throw new Error('读取失败');
                 const lastModified = res.headers.get('last-modified');
@@ -314,26 +315,36 @@
                 document.getElementById('headerCount').innerText = `📚 收录 ${gameData.length} 款`;
             })
             .catch(err => {
-                console.error(err);
-                document.getElementById('updateTime').innerText = `数据加载失败，请检查 CSV`;
+                console.error('读取数据失败:', err);
+                document.getElementById('updateTime').innerText = `数据加载失败`;
             });
     });
 
+    // 🟢 优化版：容错率极高的解析器，专治各种空格、换行、BOM头
     function parseCSV(text) {
-        const lines = text.split('\n');
+        // 去除可能存在的 BOM 头
+        if (text.charCodeAt(0) === 0xFEFF) {
+            text = text.slice(1);
+        }
+        
+        // 兼容 Windows (\r\n) 和 Mac/Linux (\n)
+        const lines = text.split(/\r?\n/);
         gameData = [];
+        
         for (let i = 1; i < lines.length; i++) {
             const line = lines[i].trim();
             if (!line) continue;
-            const safeLine = line.replace(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/g, '\u0001');
-            const cols = safeLine.split(',');
+            
+            // 简单直接按逗号切分
+            const cols = line.split(',');
+            
+            // 只要有2个以上的列，就认为是一条有效数据
             if (cols.length >= 2) {
-                const clean = str => str ? str.replace(/\u0001/g, ',').replace(/^"|"$/g, '').trim() : '';
                 gameData.push({
-                    id: clean(cols[0]),
-                    name: clean(cols[1]),
-                    note: clean(cols[2]),
-                    type: clean(cols[3])
+                    id: cols[0] ? cols[0].replace(/^["']|["']$/g, '').trim() : '',
+                    name: cols[1] ? cols[1].replace(/^["']|["']$/g, '').trim() : '',
+                    note: cols[2] ? cols[2].replace(/^["']|["']$/g, '').trim() : '',
+                    type: cols[3] ? cols[3].replace(/^["']|["']$/g, '').trim() : ''
                 });
             }
         }
@@ -357,7 +368,6 @@
         });
     }
 
-    // 🟢 优化后的字母提取逻辑：自动寻找序号里的第一个英文字母
     function renderLetters() {
         const container = document.getElementById('letterTags');
         container.innerHTML = '<span class="filter-label">字母：</span>';
@@ -365,12 +375,10 @@
         
         gameData.forEach(item => {
             if (item.id) {
-                // 寻找字符串中的字母（比如 1A00 提取出 A，A001 提取出 A）
                 const match = item.id.toUpperCase().match(/[A-Z]/);
                 if (match) {
                     prefixMap.add(match[0]);
                 } else if (/[0-9]/.test(item.id.charAt(0))) {
-                    // 纯数字归为“数字”
                     prefixMap.add('数字');
                 }
             }
@@ -416,7 +424,6 @@
         const filteredData = gameData.filter(item => {
             const matchCat = activeCategory.match(item.type);
             
-            // 🟢 优化后的字母匹配逻辑
             let matchLet = false;
             const match = item.id.toUpperCase().match(/[A-Z]/);
             if (currentLetter === '全部') {
