@@ -6,214 +6,462 @@
     <title>贪狼游戏合集</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #b8d4e3; font-family: system-ui, -apple-system, 'Segoe UI', Roboto; padding: 2rem 1rem; }
-        .container { max-width: 750px; margin: 0 auto; }
-        .card { background: white; border-radius: 32px; box-shadow: 0 20px 40px rgba(0,0,0,0.05), 0 5px 12px rgba(0,0,0,0.05); padding: 2rem 1.5rem; }
-        .logo { text-align: center; margin-bottom: 1.5rem; }
-        .logo h1 { font-size: 1.9rem; font-weight: 700; background: linear-gradient(135deg, #f5af19, #f12711); background-clip: text; -webkit-background-clip: text; color: transparent; }
-        .logo p { color: #6c757d; font-size: 0.85rem; margin-top: 0.3rem; border-left: 3px solid #f97316; padding-left: 0.8rem; display: inline-block; }
-        .person-card { background: #fefaf5; border-radius: 24px; padding: 1.2rem; margin-bottom: 1.5rem; border: 1px solid #ffe6d5; text-align: center; }
-        .person-name { font-size: 1.2rem; font-weight: 700; display: inline-block; background: #2c3e50; color: white; padding: 0.2rem 1rem; border-radius: 40px; margin-bottom: 1rem; }
-        .qr-group { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin: 1rem 0; }
-        .qr-item { text-align: center; width: 140px; cursor: pointer; background: #f0f2f5; border-radius: 20px; padding: 12px 8px; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .qr-item:hover { background: #e2e6ea; transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        .qr-label { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: #1f2d3d; }
-        .qr-tip { font-size: 11px; color: #666; }
-        .extract { font-size: 0.7rem; color: #6c7f8f; background: #f0f2f5; display: inline-block; padding: 4px 12px; border-radius: 20px; margin-top: 8px; }
-        .pwd-block { background: #f9f2e0; border-left: 3px solid #f97316; padding: 0.5rem; margin-top: 10px; border-radius: 12px; font-size: 0.75rem; color: #5a3e1b; text-align: center; }
-        .section-title { font-size: 1.2rem; font-weight: 700; margin: 1.8rem 0 1rem 0; color: #1f2d3d; display: flex; align-items: center; gap: 8px; justify-content: center; }
-        .social-card { background: #fefaf5; border-radius: 1.2rem; padding: 1rem; margin-bottom: 1rem; border: 1px solid #ffe6d5; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-        .social-info { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; }
-        .social-icon { font-size: 1.6rem; }
-        .social-name { font-weight: 700; color: #1f2d3d; }
-        .ban-tip { background: #fff1f0; padding: 2px 8px; border-radius: 40px; color: #c2410c; font-size: 0.7rem; display: inline-block; }
-        .qq-number { background: #e9ecef; padding: 4px 10px; border-radius: 30px; font-size: 0.75rem; color: #0a58ca; font-family: monospace; margin-left: 6px; }
-        .btn-link { background: #eef2ff; border-radius: 40px; padding: 6px 16px; text-decoration: none; color: #1e3a8a; font-size: 0.8rem; transition: 0.2s; display: inline-block; }
-        .btn-link:hover { background: #d9e4ff; }
-        .guide { background: #eef2fa; border-radius: 1.2rem; padding: 1rem; margin: 1.5rem 0; text-align: left; font-size: 0.8rem; color: #1f2d3d; }
-        .guide h4 { text-align: center; margin-bottom: 0.5rem; }
-        .guide hr { margin: 0.8rem 0; border: none; border-top: 1px solid #cddae9; }
-        .guide code { background: #fff; padding: 2px 6px; border-radius: 8px; font-family: monospace; }
-        .reward { text-align: center; margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid #e9edf2; }
-        .footer { text-align: center; font-size: 0.7rem; color: #8a9bb0; margin-top: 1.5rem; }
-        @media (max-width: 550px) { .qr-item { width: 120px; } }
-        .qr-float { position: fixed; top: 12px; right: 12px; background: rgba(0,0,0,0.75); border-radius: 12px; padding: 6px 8px; text-align: center; z-index: 9999; backdrop-filter: blur(4px); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-        .qr-float .qr-label { font-size: 10px; color: #ddd; margin-bottom: 4px; }
-        .qr-float img { width: 70px; height: 70px; border-radius: 6px; display: block; }
-        .qr-float .qr-footer { font-size: 9px; color: #aaa; margin-top: 2px; }
-        @media (max-width: 500px) { .qr-float { top: auto; bottom: 12px; right: 12px; } }
-        .qrcode-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 10000; cursor: pointer; }
-        .qrcode-modal .qrcode-box { background: white; padding: 20px; border-radius: 20px; text-align: center; max-width: 90%; }
-        .qrcode-modal img { width: 250px; height: 250px; display: block; margin: 0 auto; }
-        .qrcode-modal p { margin-top: 10px; font-size: 14px; color: #333; }
+        body { 
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            background-attachment: fixed;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; 
+            padding: 1.5rem 1rem 5rem 1rem; 
+            color: #333; min-height: 100vh;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+
+        /* 顶部头部 */
+        .header { text-align: center; margin-bottom: 1.5rem; }
+        .header h1 { font-size: 2.2rem; font-weight: 800; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.2); margin-bottom: 0.5rem; }
+        .header .subtitle { font-size: 0.95rem; color: rgba(255, 255, 255, 0.85); letter-spacing: 1px; margin-bottom: 1rem; }
+        
+        /* 顶部数据标签 */
+        .header-tags { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .header-tags span { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); color: white; font-size: 0.8rem; padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 4px; backdrop-filter: blur(5px); }
+
+        /* 胶囊导航栏 */
+        .nav-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; position: sticky; top: 10px; z-index: 100; }
+        .nav-bar button { background: rgba(255,255,255,0.9); color: #4b5563; font-weight: 600; padding: 10px 20px; border-radius: 30px; font-size: 0.9rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s; border: none; cursor: pointer; }
+        .nav-bar button.active { background: #3b82f6; color: white; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); }
+
+        /* 面板切换 */
+        .panel { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 卡片基础 */
+        .card { background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 2px solid #e5e7eb; color: #111827; }
+
+        /* 网盘按钮等通用样式 */
+        .cloud-btn { display: flex; justify-content: center; align-items: center; width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 12px; color: white; font-weight: bold; font-size: 1rem; border: none; cursor: pointer; transition: transform 0.2s, filter 0.2s; }
+        .cloud-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+        .btn-xunlei { background: linear-gradient(90deg, #38bdf8, #2563eb); }
+        .btn-uc { background: linear-gradient(90deg, #fb923c, #ea580c); }
+        .btn-baidu { background: linear-gradient(90deg, #f87171, #dc2626); }
+        .info-box { background: #f9fafb; border-radius: 12px; padding: 14px 12px; font-size: 0.85rem; color: #4b5563; text-align: center; border: 1px dashed #d1d5db; margin-bottom: 1.5rem; line-height: 1.8; }
+        .pwd { color: #ea580c; font-family: monospace; font-size: 0.95rem; font-weight: bold; cursor: pointer; padding: 4px 8px; background: #ffedd5; border-radius: 6px; transition: 0.2s; display: inline-block; margin: 2px 4px; }
+        .pwd:hover { background: #fed7aa; transform: scale(1.02); }
+        .pwd:active { transform: scale(0.95); }
+
+        /* 社群提示 */
+        .social-tip { background: #e8f4fd; border-radius: 12px; padding: 10px; margin-bottom: 15px; text-align: center; font-size: 0.85rem; color: #0066cc; border: 1px solid #bae6fd; }
+        .social-row { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #f9fafb; border-radius: 12px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
+        .social-btn { background: #e0e7ff; color: #4338ca; text-decoration: none; font-size: 0.85rem; padding: 8px 14px; border-radius: 20px; font-weight: bold; }
+
+        /* 游戏目录区域 */
+        .desc-text { font-size: 0.85rem; color: #6b7280; margin-bottom: 15px; line-height: 1.5; }
+        .top-tools { margin-bottom: 15px; }
+        .update-time { font-size: 0.8rem; color: #9ca3af; background: #f3f4f6; padding: 4px 10px; border-radius: 6px; display: inline-block; }
+
+        .search-box { width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid #d1d5db; font-size: 0.95rem; margin-bottom: 15px; outline: none; }
+        .search-box:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        
+        /* 筛选按钮通用样式 */
+        .filter-row { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
+        .filter-label { font-size: 0.85rem; color: #6b7280; margin-right: 5px; font-weight: bold; }
+        .filter-btn { 
+            background: #f3f4f6; border: none; padding: 6px 12px; border-radius: 20px; 
+            cursor: pointer; font-size: 0.85rem; color: #4b5563; transition: 0.2s; 
+            display: flex; align-items: center; gap: 6px; font-weight: 600;
+        }
+        .filter-btn:hover { background: #e5e7eb; }
+        .filter-btn.active { background: #3b82f6; color: white; box-shadow: 0 4px 10px rgba(59,130,246,0.3); }
+        .filter-btn.active.letter-btn { background: #8b5cf6; box-shadow: 0 4px 10px rgba(139,92,246,0.3); }
+        
+        .count-badge { background: rgba(0,0,0,0.08); padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; }
+        .filter-btn.active .count-badge { background: rgba(255,255,255,0.25); color: white; }
+
+        /* 列表 */
+        .game-list { list-style: none; }
+        .game-item { padding: 12px; border-bottom: 1px solid #f3f4f6; display: flex; flex-direction: column; gap: 4px; }
+        .game-item:hover { background: #f9fafb; }
+        .game-id { background: #e5e7eb; color: #374151; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; display: inline-block; width: fit-content; transition: 0.2s; }
+        .game-id:hover { background: #d1d5db; }
+        .game-id:active { transform: scale(0.95); }
+        .game-name { font-weight: bold; color: #111827; font-size: 1rem; line-height: 1.5; word-break: break-word; }
+        .game-ver { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
+        .empty-tip { text-align: center; color: #9ca3af; padding: 2rem 0; font-size: 0.9rem; }
+
+        /* 赞赏区 */
+        .reward-card { background: linear-gradient(180deg, #ecfdf5, #d1fae5); border-radius: 20px; padding: 2rem 1.5rem; text-align: center; border: 1px solid #a7f3d0; }
+        .reward-img-box { background: white; padding: 10px; border-radius: 16px; display: inline-block; margin-top: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid #10b981; }
+        .reward-img-box img { width: 220px; display: block; border-radius: 8px; cursor: pointer; }
+
+        /* 悬浮件 */
+        .float-qr-top { position: fixed; top: 15px; right: 15px; background: white; border-radius: 12px; padding: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 999; transition: 0.3s; display: flex; flex-direction: column; align-items: center; }
+        .float-qr-top:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+        .float-qr-top img { width: 80px; height: 80px; border-radius: 6px; display: block; }
+        .float-qr-top span { font-size: 10px; color: #333; font-weight: bold; margin-top: 4px; }
+
+        .float-reward-bottom { position: fixed; bottom: 20px; right: 20px; background: white; border-radius: 12px; padding: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 999; transition: 0.3s; display: flex; flex-direction: column; align-items: center; }
+        .float-reward-bottom:hover { transform: translateY(-3px); }
+        .float-reward-bottom img { width: 60px; height: 60px; border-radius: 6px; }
+        .float-reward-bottom span { font-size: 10px; color: #333; font-weight: bold; margin-top: 4px; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 10000; }
+        .modal-box { background: white; padding: 20px; border-radius: 20px; text-align: center; max-width: 90%; }
+        .modal-box img { width: 250px; height: 250px; display: block; margin: 0 auto; }
+        
+        .footer { text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.8); margin-top: 2rem; }
+
+        @media (max-width: 500px) {
+            .header h1 { font-size: 1.8rem; }
+            .float-qr-top { top: 10px; right: 10px; padding: 4px; }
+            .float-qr-top img { width: 60px; height: 60px; }
+            .float-reward-bottom img { width: 50px; height: 50px; }
+        }
     </style>
 </head>
 <body>
-<div class="qr-float">
-    <div class="qr-label"> 📱手机扫码</div>
-    <img src="https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=https://zhangxinguo41-cloud.github.io/tanlang/" alt="二维码">
-    <div class="qr-footer">贪狼合集</div>
-</div>
+
 <div class="container">
-    <div class="card">
-        <div class="logo">
-            <h1> 🐺贪狼合集</h1>
-            <p>精品游戏资源 · 专注汉化去码</p>
-        </div>
-<!-- 贪狼资源 -->
-<div class="person-card">
-    <div class="person-name"> 🐺贪狼资源，🎮 快速获取资源</div>
-    <div class="qr-group">
-        <div class="qr-item" data-url="https://pan.baidu.com/s/1RKw_9_1GnBmOF6kjoXxzkg?pwd=kbz9">
-            <div class="qr-label">百度网盘</div>
-            <div class="qr-tip"> 🚀点击跳转</div>
-        </div>
-        <div class="qr-item" data-url="https://pan.xunlei.com/s/VP1L4NJ1fvwnhHmCGFB8DTo0A1?pwd=z6w3">
-            <div class="qr-label">迅雷云盘</div>
-            <div class="qr-tip"> 🚀点击跳转</div>
-        </div>
-        <div class="qr-item" data-url="https://drive.uc.cn/s/c232cbff685c4?public=1">
-            <div class="qr-label">UC云盘</div>
-            <div class="qr-tip"> 🚀点击跳转</div>
+    <div class="header">
+        <h1>🐺贪狼合集</h1>
+        <p class="subtitle">精品游戏资源 · 专注汉化去码</p>
+        <div class="header-tags">
+            <span id="headerCount">📚 收录 -- 款</span>
+            <span id="headerDate">🗓 更新 加载中...</span>
+            <span>✅ 持续整理中</span>
         </div>
     </div>
-    <div class="extract">百度提取码：kbz9 &nbsp; 迅雷提取码：z6w3</div>
-    <div class="pwd-block"><strong> 解压码</strong><br>sp-fdc2dfc1zxg</div>
-</div>
-<!-- 其他大佬资源 -->
-<div class="person-card">
-    <div class="person-name"> ⭐其他大佬资源，🎮 快速获取资源</div>
-    <div class="qr-group">
-        <div class="qr-item" data-url="https://pan.baidu.com/s/1TI5Q6VfRNSww_AqtHZ2TqQ?pwd=qtga">
-            <div class="qr-label">百度网盘</div>
-            <div class="qr-tip"> 🔥点击跳转</div>
-        </div>
-        <div class="qr-item" data-url="https://pan.xunlei.com/s/VOtvvU82406oAVM43Kx9cbKDA1?pwd=d8pr#">
-            <div class="qr-label">迅雷云盘</div>
-            <div class="qr-tip"> 🔥点击跳转</div>
-        </div>
-        <div class="qr-item" data-url="https://drive.uc.cn/s/d27568500ed54?public=1">
-            <div class="qr-label">UC云盘</div>
-            <div class="qr-tip"> 🔥点击跳转</div>
+
+    <div class="nav-bar">
+        <button class="active" onclick="switchTab('cloud', this)">☁️ 网盘资源</button>
+        <button onclick="switchTab('social', this)">💬 社群关注</button>
+        <button onclick="switchTab('games', this)">📚 游戏目录</button>
+        <button onclick="switchTab('reward', this)">☕ 支持作者</button>
+    </div>
+
+    <!-- 1. 网盘资源 -->
+    <div id="cloud" class="panel active">
+        <div class="card">
+            <div class="card-title">🐺 贪狼资源</div>
+            <button class="cloud-btn btn-baidu" data-url="https://pan.baidu.com/s/1RKw_9_1GnBmOF6kjoXxzkg?pwd=kbz9">💡 百度网盘</button>
+            <button class="cloud-btn btn-xunlei" data-url="https://pan.xunlei.com/s/VP1L4NJ1fvwnhHmCGFB8DTo0A1?pwd=z6w3">⚡ 迅雷云盘</button>
+            <button class="cloud-btn btn-uc" data-url="https://drive.uc.cn/s/c232cbff685c4?public=1">🚀 UC云盘</button>
+            <div class="info-box">
+                提取码：百度 <span class="pwd" onclick="copyText('kbz9')">kbz9</span> | 迅雷 <span class="pwd" onclick="copyText('z6w3')">z6w3</span><br>
+                解压码：<span class="pwd" onclick="copyText('sp-fdc2dfc1zxg')">sp-fdc2dfc1zxg</span>
+            </div>
+
+            <div class="card-title" style="margin-top: 1.5rem; border-bottom: none; border-top: 2px solid #e5e7eb; padding-top: 1.5rem;">⭐ 其他大佬资源</div>
+            <button class="cloud-btn btn-baidu" data-url="https://pan.baidu.com/s/1TI5Q6VfRNSww_AqtHZ2TqQ?pwd=qtga">💡 百度网盘</button>
+            <button class="cloud-btn btn-xunlei" data-url="https://pan.xunlei.com/s/VOtvvU82406oAVM43Kx9cbKDA1?pwd=d8pr#">⚡ 迅雷云盘</button>
+            <button class="cloud-btn btn-uc" data-url="https://drive.uc.cn/s/d27568500ed54?public=1">🚀 UC云盘</button>
+            <div class="info-box" style="margin-bottom: 0;">
+                提取码：百度 <span class="pwd" onclick="copyText('qtga')">qtga</span> | 迅雷 <span class="pwd" onclick="copyText('d8pr')">d8pr</span><br>
+                解压码：<br>
+                主密码 <span class="pwd" onclick="copyText('ytdhblkfcdhxla')">ytdhblkfcdhxla</span><br>
+                副密码 <span class="pwd" onclick="copyText('zsmldzgswszddf')">zsmldzgswszddf</span><br>
+                磁力密码 <span class="pwd" onclick="copyText('fapforfun')">fapforfun</span>
+            </div>
         </div>
     </div>
-    <div class="extract">百度提取码：qtga &nbsp; 迅雷提取码：d8pr</div>
-    <div class="pwd-block"><strong> 解压码</strong><br>↓主密码↓<br>ytdhblkfcdhxla<br>↓副密码↓<br>zsmldzgswszddf<br>↓磁力密码↓<br>fapforfun</div>
-</div>
-<!-- 社群区域 -->
-<div class="section-title"> 💬加入社群 | 关注账号</div>
-<div style="background: #e8f4fd; border-radius: 16px; padding: 8px 12px; margin-bottom: 1rem; text-align: center; font-size: 0.8rem; color: #0066cc;">
-     ⭐提示：加入社群可第一时间获取最新资源与更新通知
+
+    <!-- 2. 社群关注 -->
+    <div id="social" class="panel">
+        <div class="card">
+            <div class="card-title">📱 社群 & 关注</div>
+            <div class="social-tip">⭐提示：加入社群可第一时间获取最新资源与更新通知</div>
+            <div class="social-row"><span>✈️ 纸飞机 Telegram（需VPN）</span><a href="https://t.me/+KKo21GtyTSozYzM1" target="_blank" class="social-btn">点击加入 →</a></div>
+            <div class="social-row"><span>🐧 QQ社区频道</span><a href="https://pd.qq.com/s/a1vjiq7qn" target="_blank" class="social-btn">进入频道 →</a></div>
+            <div class="social-row"><span>👥 QQ交流1群</span><a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB3eU1SR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn">加群 →</a></div>
+            <div class="social-row"><span>📺 哔哩哔哩账号 (封禁中)</span><a href="https://space.bilibili.com/24511879" target="_blank" class="social-btn">访问空间 →</a></div>
+        </div>
+    </div>
+
+    <!-- 3. 游戏目录 -->
+    <div id="games" class="panel">
+        <div class="card">
+            <div class="card-title" style="margin-top: 0;">📚 游戏目录检索</div>
+            
+            <p class="desc-text">全站资源清单，可按 游戏名 / 序号 / 版本 搜索。点击序号即可复制，方便在云盘里搜索。</p>
+
+            <div class="top-tools">
+                <span class="update-time" id="updateTime">数据更新于：加载中...</span>
+            </div>
+            
+            <input type="text" class="search-box" id="searchInput" placeholder="🔍 搜索游戏名、序号（如 1A00）、分类...">
+            
+            <!-- 第一层：大类筛选 -->
+            <div class="filter-row" id="categoryTags"></div>
+
+            <!-- 第二层：字母/编号筛选 -->
+            <div class="filter-row" id="letterTags" style="background: #f8fafc; padding: 10px; border-radius: 12px; border: 1px dashed #e2e8f0; margin-bottom: 15px;">
+                <span class="filter-label">字母：</span>
+            </div>
+
+            <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 10px; display: flex; justify-content: space-between;">
+                <span id="totalCount">共 0 款游戏</span>
+                <span>点击序号可复制</span>
+            </div>
+
+            <ul class="game-list" id="gameList"></ul>
+        </div>
+    </div>
+
+    <!-- 4. 支持作者 -->
+    <div id="reward" class="panel">
+        <div class="reward-card">
+            <h3 style="color: #047857; margin-bottom: 8px;">☕ 支持作者 · 微信支付</h3>
+            <p style="color: #065f46; margin-bottom: 15px;">您的支持是我持续更新的最大动力！</p>
+            <div class="reward-img-box"><img src="photo.png" alt="微信赞赏码" onclick="alert('请使用微信扫一扫赞赏作者~')"></div>
+        </div>
+    </div>
+
+    <div class="footer">本站仅整理资源与教程 · 请支持正版</div>
 </div>
 
-<!-- Telegram -->
-<div class="social-card">
-    <div class="social-info">
-        <span class="social-icon"></span>
-        <span class="social-name">✈️纸飞机 Telegram【中转群】</span>
-        <span style="font-size:0.7rem; color:#ffaa00;">（需VPN）</span>
-    </div>
-    <a href="https://t.me/+KKo21GtyTSozYzM1" class="btn-link" target="_blank">点击加入 →</a>
+<!-- 右上角悬浮二维码 -->
+<div class="float-qr-top" onclick="showQRCode('https://zhangxinguo41-cloud.github.io/tanlang/', '贪狼合集官网')">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fzhangxinguo41-cloud.github.io%2Ftanlang%2F" alt="扫码访问">
+    <span>扫码访问</span>
 </div>
 
-<!-- QQ社区频道 -->
-<div class="social-card">
-    <div class="social-info">
-        <span class="social-icon">🐧🐧</span>
-        <span class="social-name">QQ社区频道</span>
-    </div>
-    <a href="https://pd.qq.com/s/a1vjiq7qn" class="btn-link" target="_blank">进入频道 →</a>
+<!-- 右下角悬浮赞赏码 -->
+<div class="float-reward-bottom" id="floatReward" onclick="switchTab('reward', document.querySelectorAll('.nav-bar button')[3])">
+    <img src="photo.png" alt="赞赏码">
+    <span>请作者喝奶茶</span>
 </div>
 
-<!-- QQ群 -->
-<div class="social-card">
-    <div class="social-info">
-        <span class="social-icon">🐧🐧</span>
-        <span class="social-name">QQ群 · 贪狼游戏交流群1</span>
-        <span class="qq-number">QQ号：1012663962</span>
+<div class="modal" id="qrModal" onclick="this.style.display='none'">
+    <div class="modal-box" onclick="event.stopPropagation();">
+        <img id="modalImg" src="" alt="二维码">
+        <p id="modalText" style="margin-top: 10px; font-weight: bold; color: #333;">扫码访问</p>
     </div>
-    <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB6d3lNR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" class="btn-link" target="_blank">加群 →</a>
 </div>
 
-<!-- B站账号 -->
-<div class="social-card">
-    <div class="social-info">
-        <span class="social-icon">📺</span>
-        <span class="social-name">关注哔哩哔哩账号</span>
-        <span class="ban-tip"> ⚠️暂时封禁中</span>
-    </div>
-    <a href="https://space.bilibili.com/24511879" class="btn-link" target="_blank">访问空间 →</a>
-</div>
-<div style="font-size:0.75rem; color:#b45309; background:#fff0e7; padding:6px 10px; border-radius:30px; margin-top:-0.5rem; margin-bottom:1rem; text-align:center;">
-    PS：账号暂时封禁，预计<strong>2027年5月</strong>解封
-</div>
-<!-- 解压方式说明 -->
-<div class="guide">
-    <h4>📦 解压方式</h4>
-    <p>↓ 不会解压缩看这个 ↓<br>
-    电脑请安装 <strong>Bandizip</strong> 解压软件，百度下载免费版。<br>
-    安卓请安装 <strong>ZArchiver</strong> 解压软件，百度下载免费版。</p>
-    <hr>
-    <p><strong>【问题一】分卷压缩包没有下载完全</strong><br>
-    001+002+003... 有多少个压缩包就下载多少个。<br>
-    下载的资源命名如 <code>[6-001.mp4+6-002.mp4...]</code> → 需改名为 <code>[6.7z.001+6.7z.002+...]</code></p>
-    <p><strong>【问题二】解压失败、提示损坏</strong><br>
-    正确命名：<code>6.7z.001</code>、<code>6.7z.002</code> ……<br>
-    错误命名：<code>6(2).7z.002</code> → 必须统一去掉括号和多余字符。</p>
-    <p><strong>【问题三】密码错误</strong><br>
-    ⚠️<strong>复制正确密码，不要手打！不要手打！不要手打！</strong></p>
-</div>
-
-<!-- 微信赞赏码 -->
-<div class="reward">
-    <div style="background: #fef9e6; border-radius: 20px; padding: 1rem; border: 1px solid #ffe0a3;">
-        <p style="font-size: 0.95rem; font-weight: bold; color: #d4380d;"> ❤️支持作者 | 微信支付</p>
-        <p style="font-size: 0.8rem; color: #5a3e1b;">您的支持是我持续更新的最大动力！</p>
-        <p style="font-size: 0.8rem;">推荐使用微信支付 <span style="color: #f39c12;">king(*^ω^*)</span></p>
-        <div style="margin: 15px auto; width: 180px;">
-            <img src="photo.png" alt="微信赞赏码" style="width: 100%; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer;" onclick="alert('请使用微信扫一扫赞赏作者~')">
-        </div>
-        <p style="font-size: 0.75rem; color: #888;"> 📷点击图片，扫描二维码支持作者</p>
-    </div>
-</div>
-        <div class="footer">
-            所有链接为第三方分享 · 本页仅作导航中转<br>
-            资源不定期更新，请以群内公告为准
-        </div>
-    </div>
-</div>
 <script>
-    (function() {
-        function isMobile() {
-            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        }
-        function showQRCode(url, name) {
-            const modal = document.createElement('div');
-            modal.className = 'qrcode-modal';
-            modal.innerHTML = `
-                <div class="qrcode-box" onclick="event.stopPropagation();">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(url)}" alt="二维码">
-                    <p>${name} 下载链接二维码</p>
-                    <p style="font-size:12px; color:#888;">请使用手机扫码访问</p>
-                </div>
-            `;
-            document.body.appendChild(modal);
-            modal.addEventListener('click', () => modal.remove());
-        }
-        document.querySelectorAll('.qr-item').forEach(item => {
-            const url = item.getAttribute('data-url');
-            const name = item.querySelector('.qr-label')?.innerText || '网盘';
-            if (!url) return;
-            item.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (isMobile()) {
-                    window.location.href = url;
-                } else {
-                    showQRCode(url, name);
-                }
-            });
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-bar button').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
+        document.getElementById('floatReward').style.display = tabId === 'reward' ? 'none' : 'flex';
+    }
+
+    function copyText(text) {
+        const input = document.createElement('textarea');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        try {
+            document.execCommand('copy');
+            const toast = document.createElement('div');
+            toast.innerText = `已复制：${text}`;
+            toast.style.cssText = 'position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.8); color:white; padding:10px 20px; border-radius:8px; font-size:14px; z-index:10001; pointer-events:none; transition:opacity 0.3s;';
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 1500);
+        } catch (err) { alert('复制失败，请手动复制'); }
+        document.body.removeChild(input);
+    }
+
+    document.querySelectorAll('.cloud-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const url = btn.getAttribute('data-url');
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (isMobile) window.location.href = url;
+            else showQRCode(url, btn.innerText.replace(/[💡⚡🚀]/g, '').trim());
         });
-    })();
+    });
+
+    function showQRCode(url, title) {
+        document.getElementById('modalImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
+        document.getElementById('modalText').innerText = title + ' 二维码';
+        document.getElementById('qrModal').style.display = 'flex';
+    }
+
+    /* ================= 核心：数据渲染逻辑 ================= */
+    let gameData = []; 
+    let currentCategory = '全部'; 
+    let currentLetter = '全部'; 
+    let currentSearch = ''; 
+
+    const categories = [
+        { label: '🗂 全部', key: '全部', match: () => true },
+        { label: '🧊 电脑3D', key: '电脑3D自由捏人换装', match: (type) => type.includes('3D') },
+        { label: '🖱 互动 SLG', key: '电脑 互动SLG', match: (type) => type.includes('SLG') || type.includes('互动') },
+        { label: '💬 galgame', key: '电脑 ADV galgame', match: (type) => type.includes('galgame') || type.includes('ADV') },
+        { label: '⚔ 电脑 RPG', key: '电脑 RPG', match: (type) => type.includes('RPG') },
+        { label: '📱 安卓', key: '安卓', match: (type) => type.includes('安卓') },
+        { label: '✨ 本次更新', key: '本次更新', match: (type) => type.includes('更新') }
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+        fetch('games.csv')
+            .then(res => {
+                if (!res.ok) throw new Error('读取失败');
+                const lastModified = res.headers.get('last-modified');
+                if (lastModified) {
+                    const d = new Date(lastModified);
+                    const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                    document.getElementById('updateTime').innerText = `数据更新于：${dateStr}`;
+                    document.getElementById('headerDate').innerText = `🗓 更新 ${dateStr}`;
+                }
+                return res.text();
+            })
+            .then(csvText => {
+                parseCSV(csvText);
+                renderCategories();
+                renderLetters();
+                renderList();      
+                document.getElementById('headerCount').innerText = `📚 收录 ${gameData.length} 款`;
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('updateTime').innerText = `数据加载失败，请检查 CSV`;
+            });
+    });
+
+    function parseCSV(text) {
+        const lines = text.split('\n');
+        gameData = [];
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            const safeLine = line.replace(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/g, '\u0001');
+            const cols = safeLine.split(',');
+            if (cols.length >= 2) {
+                const clean = str => str ? str.replace(/\u0001/g, ',').replace(/^"|"$/g, '').trim() : '';
+                gameData.push({
+                    id: clean(cols[0]),
+                    name: clean(cols[1]),
+                    note: clean(cols[2]),
+                    type: clean(cols[3])
+                });
+            }
+        }
+    }
+
+    function renderCategories() {
+        const container = document.getElementById('categoryTags');
+        container.innerHTML = '';
+        categories.forEach(cat => {
+            const count = gameData.filter(item => cat.match(item.type)).length;
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn' + (cat.key === '全部' ? ' active' : '');
+            btn.innerHTML = `${cat.label} <span class="count-badge">${count}</span>`;
+            btn.onclick = () => {
+                document.querySelectorAll('#categoryTags .filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = cat.key;
+                renderList();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    // 🟢 优化后的字母提取逻辑：自动寻找序号里的第一个英文字母
+    function renderLetters() {
+        const container = document.getElementById('letterTags');
+        container.innerHTML = '<span class="filter-label">字母：</span>';
+        let prefixMap = new Set();
+        
+        gameData.forEach(item => {
+            if (item.id) {
+                // 寻找字符串中的字母（比如 1A00 提取出 A，A001 提取出 A）
+                const match = item.id.toUpperCase().match(/[A-Z]/);
+                if (match) {
+                    prefixMap.add(match[0]);
+                } else if (/[0-9]/.test(item.id.charAt(0))) {
+                    // 纯数字归为“数字”
+                    prefixMap.add('数字');
+                }
+            }
+        });
+
+        const sortedPrefixes = Array.from(prefixMap).sort((a, b) => {
+            if (a === '数字') return -1;
+            if (b === '数字') return 1;
+            return a.localeCompare(b);
+        });
+
+        const allBtn = document.createElement('button');
+        allBtn.className = 'filter-btn letter-btn active';
+        allBtn.innerText = '全部';
+        allBtn.onclick = () => {
+            document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+            allBtn.classList.add('active');
+            currentLetter = '全部';
+            renderList();
+        };
+        container.appendChild(allBtn);
+
+        sortedPrefixes.forEach(prefix => {
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn letter-btn';
+            btn.innerText = prefix;
+            btn.onclick = () => {
+                document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLetter = prefix;
+                renderList();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function renderList() {
+        const listContainer = document.getElementById('gameList');
+        listContainer.innerHTML = ''; 
+
+        const activeCategory = categories.find(c => c.key === currentCategory) || categories[0];
+
+        const filteredData = gameData.filter(item => {
+            const matchCat = activeCategory.match(item.type);
+            
+            // 🟢 优化后的字母匹配逻辑
+            let matchLet = false;
+            const match = item.id.toUpperCase().match(/[A-Z]/);
+            if (currentLetter === '全部') {
+                matchLet = true;
+            } else if (currentLetter === '数字' && !match && /[0-9]/.test(item.id.charAt(0))) {
+                matchLet = true;
+            } else if (match && match[0] === currentLetter) {
+                matchLet = true;
+            }
+
+            const matchSearch = item.name.toLowerCase().includes(currentSearch.toLowerCase()) || 
+                                item.id.toLowerCase().includes(currentSearch.toLowerCase());
+            
+            return matchCat && matchLet && matchSearch;
+        });
+
+        document.getElementById('totalCount').innerText = `共 ${filteredData.length} 款游戏`;
+
+        if (filteredData.length === 0) {
+            listContainer.innerHTML = '<li class="empty-tip">没有找到匹配的游戏~</li>';
+            return;
+        }
+
+        filteredData.forEach(item => {
+            const formattedName = item.name.replace(/\s*[\/\|]\s*/g, '<br>');
+            const noteText = item.note ? (item.note.startsWith('(') || item.note.startsWith('（') ? item.note : `(${item.note})`) : '';
+
+            const li = document.createElement('li');
+            li.className = 'game-item';
+            li.innerHTML = `
+                <div>
+                    <span class="game-id" title="点击复制序号" onclick="copyText('${item.id}')">${item.id}</span>
+                </div>
+                <div class="game-name">${formattedName}</div>
+                <div class="game-ver">${noteText}</div>
+            `;
+            listContainer.appendChild(li);
+        });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        currentSearch = e.target.value;
+        renderList();
+    });
 </script>
+
 </body>
 </html>
