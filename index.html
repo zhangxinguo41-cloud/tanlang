@@ -100,9 +100,7 @@
         .game-item:hover { background: #f9fafb; }
         /* 蓝色序号 */
         .game-id { 
-            color: #2563eb; /* 文字变蓝 */
-            background: #eff6ff; /* 浅蓝背景 */
-            border: 1px solid #bfdbfe;
+            color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe;
             font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; font-weight: bold; 
             cursor: pointer; display: inline-block; width: fit-content; transition: 0.2s; 
         }
@@ -111,6 +109,20 @@
         .game-name { font-weight: bold; color: #111827; font-size: 1rem; line-height: 1.5; word-break: break-word; }
         .game-ver { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
         .empty-tip { text-align: center; color: #9ca3af; padding: 2rem 0; font-size: 0.9rem; }
+
+        /* 分页控件 */
+        .pagination { 
+            display: flex; justify-content: center; align-items: center; gap: 15px; 
+            margin-top: 20px; padding-top: 15px; border-top: 1px dashed #e5e7eb; 
+        }
+        .page-btn {
+            background: white; border: 1px solid #d1d5db; color: #4b5563;
+            padding: 6px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+            font-weight: 600; transition: 0.2s;
+        }
+        .page-btn:hover:not(:disabled) { background: #f3f4f6; border-color: #9ca3af; }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .page-info { font-size: 0.85rem; color: #6b7280; font-weight: bold; }
 
         /* 赞赏区 */
         .reward-card { background: linear-gradient(180deg, #ecfdf5, #d1fae5); border-radius: 20px; padding: 2rem 1.5rem; text-align: center; border: 1px solid #a7f3d0; }
@@ -234,6 +246,13 @@
             </div>
 
             <ul class="game-list" id="gameList"></ul>
+            
+            <!-- 分页控件 -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <button class="page-btn" id="prevPage" onclick="changePage(-1)">上一页</button>
+                <span class="page-info" id="pageInfo">第 1 / 1 页</span>
+                <button class="page-btn" id="nextPage" onclick="changePage(1)">下一页</button>
+            </div>
         </div>
     </div>
 
@@ -310,10 +329,15 @@
 
     /* ================= 核心：数据渲染逻辑 ================= */
     let gameData = []; 
+    let filteredDataAll = []; // 存储过滤后的全部数据
     let currentCategory = '全部'; 
     let currentLetter = '全部'; 
     let currentSearch = ''; 
-    let isAscending = true; // 排序状态：默认正序
+    let isAscending = true; 
+    
+    // 分页变量
+    let currentPage = 1;
+    const pageSize = 50;
 
     const categories = [
         { label: '🗂 全部', key: '全部', match: () => true },
@@ -342,7 +366,7 @@
                 parseCSV(csvText);
                 renderCategories();
                 renderLetters();
-                renderList();      
+                applyFiltersAndRender(); // 初始化渲染
                 document.getElementById('headerCount').innerText = `📚 收录 ${gameData.length} 款`;
             })
             .catch(err => {
@@ -352,9 +376,7 @@
     });
 
     function parseCSV(text) {
-        if (text.charCodeAt(0) === 0xFEFF) {
-            text = text.slice(1);
-        }
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
         const lines = text.split(/\r?\n/);
         gameData = [];
         for (let i = 1; i < lines.length; i++) {
@@ -384,7 +406,8 @@
                 document.querySelectorAll('#categoryTags .filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentCategory = cat.key;
-                renderList();
+                currentPage = 1; // 切换分类回到第一页
+                applyFiltersAndRender();
             };
             container.appendChild(btn);
         });
@@ -398,11 +421,8 @@
         gameData.forEach(item => {
             if (item.id) {
                 const match = item.id.toUpperCase().match(/[A-Z]/);
-                if (match) {
-                    prefixMap.add(match[0]);
-                } else if (/[0-9]/.test(item.id.charAt(0))) {
-                    prefixMap.add('数字');
-                }
+                if (match) prefixMap.add(match[0]);
+                else if (/[0-9]/.test(item.id.charAt(0))) prefixMap.add('数字');
             }
         });
 
@@ -419,7 +439,8 @@
             document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
             allBtn.classList.add('active');
             currentLetter = '全部';
-            renderList();
+            currentPage = 1;
+            applyFiltersAndRender();
         };
         container.appendChild(allBtn);
 
@@ -431,31 +452,25 @@
                 document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentLetter = prefix;
-                renderList();
+                currentPage = 1;
+                applyFiltersAndRender();
             };
             container.appendChild(btn);
         });
     }
 
-    function renderList() {
-        const listContainer = document.getElementById('gameList');
-        listContainer.innerHTML = ''; 
-
+    // 核心：过滤 -> 排序 -> 分页计算
+    function applyFiltersAndRender() {
         const activeCategory = categories.find(c => c.key === currentCategory) || categories[0];
 
-        // 1. 过滤数据
-        let filteredData = gameData.filter(item => {
+        // 1. 过滤
+        filteredDataAll = gameData.filter(item => {
             const matchCat = activeCategory.match(item.type);
-            
             let matchLet = false;
             const match = item.id.toUpperCase().match(/[A-Z]/);
-            if (currentLetter === '全部') {
-                matchLet = true;
-            } else if (currentLetter === '数字' && !match && /[0-9]/.test(item.id.charAt(0))) {
-                matchLet = true;
-            } else if (match && match[0] === currentLetter) {
-                matchLet = true;
-            }
+            if (currentLetter === '全部') matchLet = true;
+            else if (currentLetter === '数字' && !match && /[0-9]/.test(item.id.charAt(0))) matchLet = true;
+            else if (match && match[0] === currentLetter) matchLet = true;
 
             const matchSearch = item.name.toLowerCase().includes(currentSearch.toLowerCase()) || 
                                 item.id.toLowerCase().includes(currentSearch.toLowerCase());
@@ -463,21 +478,52 @@
             return matchCat && matchLet && matchSearch;
         });
 
-        // 2. 排序数据
-        filteredData.sort((a, b) => {
-            // 使用 localeCompare 进行自然排序（支持 1A00, 2A00, 10A00 正确排序）
+        // 2. 排序
+        filteredDataAll.sort((a, b) => {
             const res = a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: 'base' });
             return isAscending ? res : -res;
         });
 
-        document.getElementById('totalCount').innerText = `共 ${filteredData.length} 款游戏`;
+        // 3. 计算页码并渲染
+        renderPaginationAndList();
+    }
 
-        if (filteredData.length === 0) {
+    function renderPaginationAndList() {
+        const listContainer = document.getElementById('gameList');
+        const paginationBox = document.getElementById('pagination');
+        listContainer.innerHTML = ''; 
+
+        const totalItems = filteredDataAll.length;
+        document.getElementById('totalCount').innerText = `共 ${totalItems} 款游戏`;
+
+        if (totalItems === 0) {
             listContainer.innerHTML = '<li class="empty-tip">没有找到匹配的游戏~</li>';
+            paginationBox.style.display = 'none';
             return;
         }
 
-        filteredData.forEach(item => {
+        // 计算页数
+        const totalPages = Math.ceil(totalItems / pageSize);
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        // 显示分页控件
+        if (totalPages > 1) {
+            paginationBox.style.display = 'flex';
+            document.getElementById('pageInfo').innerText = `第 ${currentPage} / ${totalPages} 页`;
+            document.getElementById('prevPage').disabled = (currentPage === 1);
+            document.getElementById('nextPage').disabled = (currentPage === totalPages);
+        } else {
+            paginationBox.style.display = 'none';
+        }
+
+        // 截取当前页数据
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = Math.min(startIndex + pageSize, totalItems);
+        const currentPageData = filteredDataAll.slice(startIndex, endIndex);
+
+        // 渲染列表
+        currentPageData.forEach(item => {
             const formattedName = item.name.replace(/\s*[\/\|]\s*/g, '<br>');
             const noteText = item.note ? (item.note.startsWith('(') || item.note.startsWith('（') ? item.note : `(${item.note})`) : '';
 
@@ -494,11 +540,20 @@
         });
     }
 
+    // 翻页监听
+    function changePage(step) {
+        currentPage += step;
+        renderPaginationAndList();
+        // 翻页后平滑滚动回顶部
+        document.getElementById('games').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     // 排序按钮监听
     document.getElementById('sortBtn').addEventListener('click', (e) => {
         isAscending = !isAscending;
         e.target.innerText = isAscending ? '⇅ 正序' : '⇅ 倒序';
-        renderList();
+        currentPage = 1;
+        applyFiltersAndRender();
     });
 
     // 搜索与清空监听
@@ -508,15 +563,17 @@
     searchInput.addEventListener('input', (e) => {
         currentSearch = e.target.value;
         clearBtn.style.display = currentSearch.length > 0 ? 'flex' : 'none';
-        renderList();
+        currentPage = 1;
+        applyFiltersAndRender();
     });
 
     clearBtn.addEventListener('click', () => {
         searchInput.value = '';
         currentSearch = '';
         clearBtn.style.display = 'none';
-        searchInput.focus(); // 清空后自动重新聚焦输入框
-        renderList();
+        currentPage = 1;
+        searchInput.focus();
+        applyFiltersAndRender();
     });
 </script>
 
