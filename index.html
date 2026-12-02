@@ -207,7 +207,7 @@
             <div class="social-tip">⭐提示：加入社群可第一时间获取最新资源与更新通知</div>
             <div class="social-row"><span>✈️ 纸飞机 Telegram（需VPN）</span><a href="https://t.me/+KKo21GtyTSozYzM1" target="_blank" class="social-btn">点击加入 →</a></div>
             <div class="social-row"><span>🐧 QQ社区频道</span><a href="https://pd.qq.com/s/a1vjiq7qn" target="_blank" class="social-btn">进入频道 →</a></div>
-            <div class="social-row"><span>👥 QQ交流1群</span><a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB6d3lNR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn">加群 →</a></div>
+            <div class="social-row"><span>🐧🐧 QQ交流1群</span><a href="https://qun.qq.com/universal-share/share?ac=1&authKey=LuTtc5vEKogaX4eUbycnngLyJ8Z7KvY%2BUBqIYulVtk7mti%2BKCkliHbu22C2X6NeA&busi_data=eyJncm91cENvZGUiOiIxMDEyNjYzOTYyIiwidG9rZW4iOiJ0VzZsNnhySEl4aUxMOC9ERVdEcytHTHdyUkM0SmJybkZ0cEtTRUZiZnFyQzB6d3lNR1FKQXhiUlBrdjRvSThwIiwidWluIjoiMzQ2NTQ4ODQzOCJ9&data=DIQlWBdp1eIuiun0hzTJiB7d-qzJx5_KLMz8pJUod_SCd3tuXAAp73-kUdYChpF7t0wxa58V-HewvyAK_DhlRw&svctype=4&tempid=h5_group_info" target="_blank" class="social-btn">加群 →</a></div>
             <div class="social-row"><span>📺 哔哩哔哩账号 (封禁中)</span><a href="https://space.bilibili.com/24511879" target="_blank" class="social-btn">访问空间 →</a></div>
         </div>
     </div>
@@ -232,9 +232,9 @@
             <!-- 第一层：大类筛选 -->
             <div class="filter-row" id="categoryTags"></div>
 
-            <!-- 第二层：字母/编号筛选 -->
+            <!-- 第二层：首字符筛选（数字和字母） -->
             <div class="filter-row" id="letterTags" style="background: #f8fafc; padding: 10px; border-radius: 12px; border: 1px dashed #e2e8f0; margin-bottom: 15px;">
-                <span class="filter-label">字母：</span>
+                <span class="filter-label">编号：</span>
             </div>
 
             <div class="list-header">
@@ -329,24 +329,23 @@
 
     /* ================= 核心：数据渲染逻辑 ================= */
     let gameData = []; 
-    let filteredDataAll = []; // 存储过滤后的全部数据
+    let filteredDataAll = []; 
     let currentCategory = '全部'; 
     let currentLetter = '全部'; 
     let currentSearch = ''; 
     let isAscending = true; 
     
-    // 分页变量
     let currentPage = 1;
     const pageSize = 50;
 
+    // 删除了“本次更新”分类
     const categories = [
         { label: '🗂 全部', key: '全部', match: () => true },
         { label: '🧊 电脑3D', key: '电脑3D自由捏人换装', match: (type) => type.includes('3D') },
         { label: '🖱 互动 SLG', key: '电脑 互动SLG', match: (type) => type.includes('SLG') || type.includes('互动') },
         { label: '💬 galgame', key: '电脑 ADV galgame', match: (type) => type.includes('galgame') || type.includes('ADV') },
         { label: '⚔ 电脑 RPG', key: '电脑 RPG', match: (type) => type.includes('RPG') },
-        { label: '📱 安卓', key: '安卓', match: (type) => type.includes('安卓') },
-        { label: '✨ 本次更新', key: '本次更新', match: (type) => type.includes('更新') }
+        { label: '📱 安卓', key: '安卓', match: (type) => type.includes('安卓') }
     ];
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -366,7 +365,7 @@
                 parseCSV(csvText);
                 renderCategories();
                 renderLetters();
-                applyFiltersAndRender(); // 初始化渲染
+                applyFiltersAndRender(); 
                 document.getElementById('headerCount').innerText = `📚 收录 ${gameData.length} 款`;
             })
             .catch(err => {
@@ -406,30 +405,31 @@
                 document.querySelectorAll('#categoryTags .filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentCategory = cat.key;
-                currentPage = 1; // 切换分类回到第一页
+                currentPage = 1; 
                 applyFiltersAndRender();
             };
             container.appendChild(btn);
         });
     }
 
+    // 🟢 提取首字符：数字 0-9 和 字母 A-Z
     function renderLetters() {
         const container = document.getElementById('letterTags');
-        container.innerHTML = '<span class="filter-label">字母：</span>';
+        container.innerHTML = '<span class="filter-label">编号：</span>';
         let prefixMap = new Set();
         
         gameData.forEach(item => {
             if (item.id) {
-                const match = item.id.toUpperCase().match(/[A-Z]/);
-                if (match) prefixMap.add(match[0]);
-                else if (/[0-9]/.test(item.id.charAt(0))) prefixMap.add('数字');
+                let firstChar = item.id.charAt(0).toUpperCase();
+                if (/[0-9A-Z]/.test(firstChar)) {
+                    prefixMap.add(firstChar);
+                }
             }
         });
 
+        // 排序：数字在最前面，字母在后面
         const sortedPrefixes = Array.from(prefixMap).sort((a, b) => {
-            if (a === '数字') return -1;
-            if (b === '数字') return 1;
-            return a.localeCompare(b);
+            return a.localeCompare(b, undefined, { numeric: true });
         });
 
         const allBtn = document.createElement('button');
@@ -459,18 +459,21 @@
         });
     }
 
-    // 核心：过滤 -> 排序 -> 分页计算
     function applyFiltersAndRender() {
         const activeCategory = categories.find(c => c.key === currentCategory) || categories[0];
 
-        // 1. 过滤
         filteredDataAll = gameData.filter(item => {
             const matchCat = activeCategory.match(item.type);
+            
+            // 🟢 首字符匹配
             let matchLet = false;
-            const match = item.id.toUpperCase().match(/[A-Z]/);
-            if (currentLetter === '全部') matchLet = true;
-            else if (currentLetter === '数字' && !match && /[0-9]/.test(item.id.charAt(0))) matchLet = true;
-            else if (match && match[0] === currentLetter) matchLet = true;
+            if (currentLetter === '全部') {
+                matchLet = true;
+            } else {
+                if (item.id.toUpperCase().startsWith(currentLetter)) {
+                    matchLet = true;
+                }
+            }
 
             const matchSearch = item.name.toLowerCase().includes(currentSearch.toLowerCase()) || 
                                 item.id.toLowerCase().includes(currentSearch.toLowerCase());
@@ -478,13 +481,11 @@
             return matchCat && matchLet && matchSearch;
         });
 
-        // 2. 排序
         filteredDataAll.sort((a, b) => {
             const res = a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: 'base' });
             return isAscending ? res : -res;
         });
 
-        // 3. 计算页码并渲染
         renderPaginationAndList();
     }
 
@@ -502,12 +503,10 @@
             return;
         }
 
-        // 计算页数
         const totalPages = Math.ceil(totalItems / pageSize);
         if (currentPage > totalPages) currentPage = totalPages;
         if (currentPage < 1) currentPage = 1;
 
-        // 显示分页控件
         if (totalPages > 1) {
             paginationBox.style.display = 'flex';
             document.getElementById('pageInfo').innerText = `第 ${currentPage} / ${totalPages} 页`;
@@ -517,12 +516,10 @@
             paginationBox.style.display = 'none';
         }
 
-        // 截取当前页数据
         const startIndex = (currentPage - 1) * pageSize;
         const endIndex = Math.min(startIndex + pageSize, totalItems);
         const currentPageData = filteredDataAll.slice(startIndex, endIndex);
 
-        // 渲染列表
         currentPageData.forEach(item => {
             const formattedName = item.name.replace(/\s*[\/\|]\s*/g, '<br>');
             const noteText = item.note ? (item.note.startsWith('(') || item.note.startsWith('（') ? item.note : `(${item.note})`) : '';
@@ -540,15 +537,12 @@
         });
     }
 
-    // 翻页监听
     function changePage(step) {
         currentPage += step;
         renderPaginationAndList();
-        // 翻页后平滑滚动回顶部
         document.getElementById('games').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // 排序按钮监听
     document.getElementById('sortBtn').addEventListener('click', (e) => {
         isAscending = !isAscending;
         e.target.innerText = isAscending ? '⇅ 正序' : '⇅ 倒序';
@@ -556,7 +550,6 @@
         applyFiltersAndRender();
     });
 
-    // 搜索与清空监听
     const searchInput = document.getElementById('searchInput');
     const clearBtn = document.getElementById('clearSearch');
 
