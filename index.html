@@ -223,7 +223,6 @@
         <div class="card">
             <div class="card-title" style="margin-top: 0;">📚 游戏目录检索</div>
             
-            <!-- 🟢 这里加上了你要的话 -->
             <p class="desc-text">全站资源清单，可按 游戏名 / 序号 / 版本 搜索。点击序号即可复制，方便在云盘里搜索。<br>更全更详细的目录，请去网盘上下载。</p>
 
             <div class="top-tools">
@@ -354,6 +353,7 @@
     ];
 
     window.addEventListener('DOMContentLoaded', () => {
+        // 🟢 核心升级：修改了读取方式，自动兼容 ANSI 和 UTF-8 编码
         fetch('games.csv?t=' + new Date().getTime())
             .then(res => {
                 if (!res.ok) throw new Error('读取失败');
@@ -364,10 +364,20 @@
                     document.getElementById('updateTime').innerText = `数据更新于：${dateStr}`;
                     document.getElementById('headerDate').innerText = `🗓 更新 ${dateStr}`;
                 }
-                return res.text();
+                // 获取原始二进制数据，用于自动判定编码
+                return res.arrayBuffer();
             })
-            .then(csvText => {
-                parseCSV(csvText);
+            .then(buffer => {
+                let text = '';
+                try {
+                    // 先尝试用标准的 UTF-8 解码
+                    text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+                } catch (e) {
+                    // 如果报错，说明是 ANSI（GBK）编码，用中文国标 GBK 解码
+                    text = new TextDecoder('gbk').decode(buffer);
+                }
+                
+                parseCSV(text);
                 renderCategories();
                 updateLetterButtons(); 
                 applyFiltersAndRender(); 
@@ -489,7 +499,6 @@
                 }
             }
 
-            // 🟢 搜索修复：同时匹配 名字、序号、以及“其他(版本/备注)”
             const searchLower = currentSearch.toLowerCase();
             const matchSearch = item.name.toLowerCase().includes(searchLower) || 
                                 item.id.toLowerCase().includes(searchLower) ||
