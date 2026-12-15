@@ -152,6 +152,44 @@
         
         .footer { text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.8); margin-top: 2rem; }
 
+        /* ======== 新增：教程面板专用样式 (绝不干扰原有样式) ======== */
+        .step-item { display: flex; gap: 15px; margin-bottom: 15px; }
+        .step-num { background: #8b5cf6; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.9rem; flex-shrink: 0; margin-top: 2px; }
+        .step-text { font-size: 0.95rem; color: #374151; line-height: 1.6; }
+        .step-text strong { color: #111827; }
+
+        .pwd-box { background: #fefce8; border-left: 4px solid #facc15; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .pwd-title { font-family: monospace; font-size: 1.1rem; font-weight: bold; color: #1f2937; display: flex; align-items: center; justify-content: space-between; }
+        .copy-btn { background: #f3f4f6; border: 1px solid #d1d5db; color: #4b5563; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .copy-btn:hover { background: #e5e7eb; color: #111827; }
+        .pwd-note { font-size: 0.8rem; color: #6b7280; margin-top: 8px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        @media (max-width: 600px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        .sub-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; }
+        .sub-card h4 { font-size: 0.95rem; color: #111827; margin-bottom: 4px; }
+        .sub-card p { font-size: 0.8rem; color: #6b7280; }
+        .tag { background: #e0e7ff; color: #4338ca; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; margin-left: 5px;}
+
+        .info-tip { background: #eff6ff; color: #1d4ed8; padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 15px; border-left: 4px solid #3b82f6; line-height: 1.5; }
+        
+        .accordion { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+        .acc-header { background: #f9fafb; padding: 12px 15px; font-weight: bold; font-size: 0.95rem; color: #374151; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; transition: background 0.2s; }
+        .acc-header:hover { background: #f3f4f6; }
+        .acc-header::after { content: '▼'; font-size: 0.8rem; color: #9ca3af; transition: transform 0.3s; }
+        .accordion.open .acc-header::after { transform: rotate(180deg); }
+        .acc-content { padding: 0 15px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background: white; }
+        .accordion.open .acc-content { padding: 15px; max-height: 1000px; border-top: 1px solid #e5e7eb; }
+        
+        .code-block { background: #1f2937; color: #f3f4f6; padding: 12px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; margin: 10px 0; line-height: 1.5; word-break: break-all; }
+        .code-block .correct { color: #10b981; }
+        .code-block .error { color: #ef4444; }
+        .text-danger { color: #dc2626; font-weight: bold; font-size: 0.85rem; margin-top: 5px; }
+
         @media (max-width: 500px) {
             .header h1 { font-size: 1.8rem; }
             .float-qr-top { top: 10px; right: 10px; padding: 4px; }
@@ -173,10 +211,12 @@
         </div>
     </div>
 
+    <!-- 导航栏加入“使用教程” -->
     <div class="nav-bar">
         <button class="active" onclick="switchTab('cloud', this)">☁️ 网盘资源</button>
         <button onclick="switchTab('social', this)">💬 社群关注</button>
         <button onclick="switchTab('games', this)">📚 游戏目录</button>
+        <button onclick="switchTab('tutorial', this)">🚀 使用教程</button>
         <button onclick="switchTab('reward', this)">☕ 支持作者</button>
     </div>
 
@@ -206,10 +246,14 @@
         </div>
     </div>
 
-    <!-- 2. 社群关注 -->
+    <!-- 2. 社群关注 (加上了提示语) -->
     <div id="social" class="panel">
         <div class="card">
-            <div class="card-title">📱 社群 & 关注</div>
+            <div class="card-title" style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px;">
+                📱 社群 & 关注
+                <span style="font-size: 0.85rem; color: #6b7280; font-weight: normal;">(想留言或者求资源，请加入以下联系方式。)</span>
+            </div>
+            
             <div class="social-tip">⭐提示：加入社群可第一时间获取最新资源与更新通知</div>
             <div class="social-row"><span>✈️ 纸飞机 Telegram（需VPN）</span><a href="https://t.me/+KKo21GtyTSozYzM1" target="_blank" class="social-btn">点击加入 →</a></div>
             <div class="social-row"><span>🐧 QQ社区频道</span><a href="https://pd.qq.com/s/a1vjiq7qn" target="_blank" class="social-btn">进入频道 →</a></div>
@@ -261,6 +305,159 @@
         </div>
     </div>
 
+    <!-- 3.5 使用教程 (全新增加的独立面板) -->
+    <div id="tutorial" class="panel">
+        <!-- 卡片 1：两步拿到游戏 -->
+        <div class="card">
+            <div class="card-title">🚀 两步拿到游戏</div>
+            
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                    打开 <strong>「网盘资源」</strong>，按序号把这个序号文件夹里的 <strong>所有分卷</strong> 一起保存、下载，解压即可玩。
+                </div>
+            </div>
+            
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                    进入网盘里的 <strong>【游戏目录合集】</strong>，按 <strong>序号</strong> 找到想玩的游戏。<br>找不到就往下翻到该文件夹最底部。
+                </div>
+            </div>
+        </div>
+
+        <!-- 卡片 2：解压密码 & 软件 -->
+        <div class="card">
+            <div class="card-title">🔐 解压密码 & 解压软件</div>
+            
+            <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 15px; text-align: center;">
+                全站压缩包统一用下面密码。点「复制」直接复制，别手打。
+            </p>
+
+            <div class="pwd-box">
+                <div class="pwd-title">
+                    sp-fdc2dfc1zxg
+                    <button class="copy-btn" onclick="copyText('sp-fdc2dfc1zxg')">复制</button>
+                </div>
+                <div class="pwd-note">解压码 · 贪狼资源主密码</div>
+            </div>
+
+            <h4 style="font-size: 1rem; margin: 20px 0 10px 0; color: #111827;">推荐解压软件</h4>
+            <div class="grid-2">
+                <div class="sub-card">
+                    <h4>电脑 · Bandizip</h4>
+                    <p>免费，百度搜就能下；我的云盘里也放了安装包。</p>
+                </div>
+                <div class="sub-card">
+                    <h4>安卓 · ZArchiver Pro</h4>
+                    <p>免费，应用商店或百度搜；云盘里也有。</p>
+                </div>
+            </div>
+
+            <div class="info-tip" style="margin-top: 15px;">
+                解压前先确认：所有分卷都在 <strong>同一个文件夹</strong> 里，且文件名前缀一致。
+            </div>
+        </div>
+
+        <!-- 卡片 3：解压失败排查 -->
+        <div class="card">
+            <div class="card-title">🧩 解压失败排查</div>
+            
+            <div class="accordion">
+                <div class="acc-header">① 提示「缺少分卷 / 无法解压」</div>
+                <div class="acc-content">
+                    <p style="font-size: 0.9rem; color: #4b5563; margin-bottom: 10px;">分卷压缩包必须 <strong>全部下载</strong>：001、002、003... 少一个都解不开。</p>
+                    <div class="code-block">正确：6.001 + 6.002 + 6.003 + 6.004 + ……</div>
+                    <div class="text-danger">最常见原因：只下了 001，没下 002、003。</div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="acc-header">② 提示「压缩包已损坏 / 操作出错」</div>
+                <div class="acc-content">
+                    <p style="font-size: 0.9rem; color: #4b5563; margin-bottom: 10px;">多半是浏览器下载时给文件名加了 (1) (2) 之类的后缀，导致分卷对不上号。</p>
+                    <div class="code-block">
+                        <span class="correct">✅ 正确：6.001 / 6.002 / 6.003</span><br>
+                        <span class="error">❌ 错误：6(1).002 / 6(2).003</span>
+                    </div>
+                    <p style="font-size: 0.9rem; color: #4b5563;">把这一组文件重命名成 <strong>同一个前缀</strong>，后缀保持 001 / 002 / 003 连续，再解压。</p>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="acc-header">③ 提示「密码错误」</div>
+                <div class="acc-content">
+                    <p style="font-size: 0.9rem; color: #4b5563; margin-bottom: 10px;">用 <strong>复制粘贴</strong>，不要手打（l 和 1、0 和 O 很容易看错）。</p>
+                    <p style="font-size: 0.9rem; color: #4b5563;">复制时注意别多带空格或换行。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 卡片 4：手机玩电脑游戏 -->
+        <div class="card">
+            <div class="card-title">📱 手机玩电脑游戏（模拟器）</div>
+            
+            <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 15px; text-align: center;">
+                想在手机上跑电脑游戏，可以用下面的模拟器。安装包都在我的云盘里，具体设置教程百度搜名字即可。
+            </p>
+
+            <div class="grid-3">
+                <div class="sub-card"><h4>Winlator</h4><p>电脑 32 / 64 位游戏</p></div>
+                <div class="sub-card"><h4>Mobox</h4><p>电脑 32 / 64 位游戏</p></div>
+                <div class="sub-card"><h4>Mobox Edge</h4><p>电脑 32 / 64 位游戏</p></div>
+                <div class="sub-card"><h4>ExaGear</h4><p>电脑 32 位游戏</p></div>
+                <div class="sub-card"><h4>MTool <span class="tag">可挂汉化</span></h4><p>RPG 游戏</p></div>
+                <div class="sub-card"><h4>AopAop <span class="tag">可挂汉化</span></h4><p>RPG 游戏</p></div>
+                <div class="sub-card"><h4>JoiPlay</h4><p>RPG 游戏</p></div>
+                <div class="sub-card"><h4>Maldives</h4><p>RPG 游戏</p></div>
+                <div class="sub-card"><h4>Tyranor</h4><p>RPG / galgame</p></div>
+                <div class="sub-card"><h4>吉里吉里2 (Kirikiroid2)</h4><p>ADV / galgame</p></div>
+            </div>
+
+            <div class="info-tip">
+                MTool、AopAop 能识别汉化插件（外挂翻译），记得保持最新版，软件左上角一般有更新提示。
+            </div>
+        </div>
+
+        <!-- 卡片 5：序号含义 -->
+        <div class="card">
+            <div class="card-title">🧭 序号含义</div>
+            
+            <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 15px; text-align: center;">
+                游戏目录里的序号由「分类 + 批次 + 编号」组成，看第一位数字就知道是什么类型。
+            </p>
+
+            <div class="grid-3">
+                <div class="sub-card"><h4>1xxx</h4><p>3D · 自由捏人 / 换装</p></div>
+                <div class="sub-card"><h4>2xxx</h4><p>互动 SLG · 经营养成 / ACT</p></div>
+                <div class="sub-card"><h4>4xxx</h4><p>galgame</p></div>
+                <div class="sub-card"><h4>5xxx</h4><p>RPG</p></div>
+                <div class="sub-card"><h4>6xxx</h4><p>安卓</p></div>
+            </div>
+
+            <div class="info-tip">
+                序号第二位是字母，字母后面数字是数量号（如 5C184）。
+            </div>
+        </div>
+
+        <!-- 卡片 6：游戏汉化去码指南 -->
+        <div class="card">
+            <div class="card-title">🧰 游戏汉化去码指南</div>
+            
+            <div class="accordion open">
+                <div class="acc-header">条件：游戏路径不要有中文</div>
+                <div class="acc-content">
+                    <p style="font-size: 0.9rem; color: #4b5563; margin-bottom: 10px;">如果汉化、去码失败，注意游戏前置目录不要有中文。</p>
+                    <div class="code-block">
+                        <span class="correct">✅ 正确：E:/youxi/666/404号室の性感マッサージ</span><br><br>
+                        <span class="error">❌ 错误：E:/游戏/好玩的/404号室の性感マッサージ</span>
+                    </div>
+                    <div class="text-danger">有中文的路径一定改成英文！</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 4. 支持作者 -->
     <div id="reward" class="panel">
         <div class="reward-card">
@@ -279,8 +476,8 @@
     <span>扫码访问</span>
 </div>
 
-<!-- 右下角悬浮赞赏码 -->
-<div class="float-reward-bottom" id="floatReward" onclick="switchTab('reward', document.querySelectorAll('.nav-bar button')[3])">
+<!-- 右下角悬浮赞赏码 (索引调整为了 [4]) -->
+<div class="float-reward-bottom" id="floatReward" onclick="switchTab('reward', document.querySelectorAll('.nav-bar button')[4])">
     <img src="photo.png" alt="赞赏码">
     <span>请作者喝奶茶</span>
 </div>
@@ -332,6 +529,13 @@
         document.getElementById('qrModal').style.display = 'flex';
     }
 
+    /* ======== 新增：教程面板折叠逻辑 ======== */
+    document.querySelectorAll('.acc-header').forEach(header => {
+        header.addEventListener('click', () => {
+            header.parentElement.classList.toggle('open');
+        });
+    });
+
     /* ================= 核心：数据渲染逻辑 ================= */
     let gameData = []; 
     let filteredDataAll = []; 
@@ -353,7 +557,6 @@
     ];
 
     window.addEventListener('DOMContentLoaded', () => {
-        // 🟢 核心升级：修改了读取方式，自动兼容 ANSI 和 UTF-8 编码
         fetch('games.csv?t=' + new Date().getTime())
             .then(res => {
                 if (!res.ok) throw new Error('读取失败');
@@ -364,16 +567,13 @@
                     document.getElementById('updateTime').innerText = `数据更新于：${dateStr}`;
                     document.getElementById('headerDate').innerText = `🗓 更新 ${dateStr}`;
                 }
-                // 获取原始二进制数据，用于自动判定编码
                 return res.arrayBuffer();
             })
             .then(buffer => {
                 let text = '';
                 try {
-                    // 先尝试用标准的 UTF-8 解码
                     text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
                 } catch (e) {
-                    // 如果报错，说明是 ANSI（GBK）编码，用中文国标 GBK 解码
                     text = new TextDecoder('gbk').decode(buffer);
                 }
                 
